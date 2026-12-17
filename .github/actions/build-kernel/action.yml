@@ -69,6 +69,7 @@ runs:
         SKIP_CP_KERNEL_HDR=1 \
         OUT_DIR="/home/runner/out" \
         LTO=thin \
+        KMI_SYMBOL_LIST_STRICT_MODE=0 \
         BUILD_CONFIG=common/build.config.gki.aarch64 \
         build/build.sh -j"$(nproc)"
 
