@@ -17,6 +17,10 @@ runs:
         set -euo pipefail
         cp "${{ github.action_path }}/hid-nintendo.c" drivers/hid/hid-nintendo.c
 
+        if ! grep -q "USB_DEVICE_ID_NINTENDO_CHRGGRIP" drivers/hid/hid-ids.h; then
+          sed -i '/USB_DEVICE_ID_NINTENDO_PROCON/a #define USB_DEVICE_ID_NINTENDO_CHRGGRIP\t0x200e' drivers/hid/hid-ids.h
+        fi
+        
         if ! grep -q "config NINTENDO_FF" drivers/hid/Kconfig; then
           python3 -c '
         with open("drivers/hid/Kconfig", "r") as f:
