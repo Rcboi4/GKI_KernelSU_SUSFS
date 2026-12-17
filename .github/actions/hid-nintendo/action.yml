@@ -1,0 +1,56 @@
+name: 'Backport hid-nintendo (6.1 LTS)'
+description: 'Backports Linux 6.1 LTS hid-nintendo.c for Switch Pro gyro IMU and rumble support'
+
+inputs:
+  kernel_version:
+    required: true
+    type: string
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Backport hid-nintendo from Linux 6.1 LTS
+      if: inputs.kernel_version == '5.15'
+      shell: bash
+      working-directory: ${{ github.workspace }}/kernel/common
+      run: |
+        set -euo pipefail
+        curl -fsSL "https://githubusercontent.com" \
+          -o drivers/hid/hid-nintendo.c
+
+        if ! grep -q "config NINTENDO_FF" drivers/hid/Kconfig; then
+          python3 -c '
+        with open("drivers/hid/Kconfig", "r") as f:
+            content = f.read()
+        target = "config HID_NINTENDO\n"
+        addition = """config HID_NINTENDO
+        \ttristate "Nintendo Joy-Con and Pro Controller support"
+        \tdepends on HID
+        \tdepends on NEW_LEDS
+        \tdepends on LEDS_CLASS
+        \tselect POWER_SUPPLY
+        \thelp
+        \t  Adds support for the Nintendo Switch Joy-Cons and Pro Controller.
+
+        config NINTENDO_FF
+        \tbool "Nintendo Switch Controller force feedback support"
+        \tdepends on HID_NINTENDO
+        \tselect INPUT_FF_MEMLESS
+        \thelp
+        \t  Say Y here if you want force feedback support for Nintendo Switch controllers.
+        """
+        idx = content.find(target)
+        end_idx = content.find("\nconfig ", idx + len(target))
+        content = content[:idx] + addition + content[end_idx:]
+        with open("drivers/hid/Kconfig", "w") as f:
+            f.write(content)
+        '
+        fi
+
+    - name: Append hid-nintendo config fragment
+      shell: bash
+      working-directory: ${{ github.workspace }}/kernel/common
+      run: |
+        python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" \
+          "${{ github.workspace }}/.github/fragments/hid-nintendo.fragment" \
+          --dest wild_defconfig.fragment --label hid-nintendo
