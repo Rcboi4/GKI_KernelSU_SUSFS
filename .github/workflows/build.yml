@@ -366,8 +366,6 @@ jobs:
           kernel_version: ${{ inputs.kernel_version }}
 
       - name: Setup Misc Configs
-        # Gateable now: this is a baseline, not a requirement. Features that do need
-        # overlayfs or tmpfs xattr carry those configs in their own fragments.
         if: contains(inputs.feature_set, 'Misc') || inputs.feature_set == 'All'
         uses: ./.github/actions/misc
         with:
@@ -376,6 +374,11 @@ jobs:
           android_version: ${{ inputs.android_version }}
           sublevel: ${{ steps.extract.outputs.sublevel }}
           variant: ${{ inputs.variant }}
+
+      - name: Backport hid-nintendo
+        uses: ./.github/actions/hid-nintendo
+        with:
+          kernel_version: ${{ inputs.kernel_version }}
 
       # DISABLED: the BPF stack (BTF + eBPF + FUSE-BPF) is off until there is a
       # concrete need for it. Most of it is already in stock GKI (BPF_SYSCALL,
