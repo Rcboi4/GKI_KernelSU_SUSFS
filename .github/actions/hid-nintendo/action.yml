@@ -1,5 +1,5 @@
 name: 'Backport hid-nintendo (6.1 LTS)'
-description: 'Backports Linux 6.1 LTS hid-nintendo.c for Switch Pro gyro IMU and rumble support'
+description: 'Copies local 6.1 LTS hid-nintendo.c for Switch Pro gyro IMU and rumble support'
 
 inputs:
   kernel_version:
@@ -9,14 +9,13 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - name: Backport hid-nintendo from Linux 6.1 LTS
+    - name: Copy 6.1 LTS hid-nintendo.c into kernel source
       if: inputs.kernel_version == '5.15'
       shell: bash
       working-directory: ${{ github.workspace }}/kernel/common
       run: |
         set -euo pipefail
-        curl -fsSL "https://githubusercontent.com" \
-          -o drivers/hid/hid-nintendo.c
+        cp "${{ github.action_path }}/hid-nintendo.c" drivers/hid/hid-nintendo.c
 
         if ! grep -q "config NINTENDO_FF" drivers/hid/Kconfig; then
           python3 -c '
